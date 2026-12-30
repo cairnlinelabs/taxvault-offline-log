@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-debug-apk:
     name: Build TaxVault Debug APK
@@ -43,10 +46,17 @@ jobs:
       - name: Rename APK artifact
         run: cp android/app/build/outputs/apk/debug/app-debug.apk TaxVault-debug.apk
 
-      - name: Upload TaxVault Debug APK
+      - name: Upload TaxVault Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: TaxVault-debug-apk
           path: TaxVault-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Attach APK to GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.0.0 >/dev/null 2>&1 || gh release create v1.0.0 --title "TaxVault v1.0.0 (Debug APK)" --notes "100% offline-first tax deduction receipt tracker & IRS/HMRC/ATO/CRA mileage log (Capacitor 7, Android API 34+)."
+          gh release upload v1.0.0 TaxVault-debug.apk --clobber

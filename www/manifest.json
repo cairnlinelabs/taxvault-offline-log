@@ -1,0 +1,17 @@
+{
+  "name": "TaxVault: Receipt & Mile Log",
+  "short_name": "TaxVault",
+  "description": "100% offline, privacy-first tax deduction receipt tracker & mileage log.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

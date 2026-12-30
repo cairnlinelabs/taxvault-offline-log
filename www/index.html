@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="TaxVault: 100% offline, privacy-first tax deduction receipt tracker and IRS/HMRC/ATO/CRA mileage log." />
+  <title>TaxVault: Receipt &amp; Mile Log</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <img src="assets/icon.svg" alt="TaxVault" class="brand-logo" width="34" height="34" />
+        <div class="brand-text">
+          <h1 class="brand-title">TaxVault</h1>
+          <div class="brand-subtitle">
+            <span class="offline-dot" aria-hidden="true"></span>
+            <span>100% Offline &bull; Local Only</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="tierBadgeBtn" class="tier-badge is-free" aria-label="Plan status and Pro unlock">
+          FREE PLAN
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main">
+
+      <!-- ================================================================
+           TAB 1: DASHBOARD (Tax Summary)
+           ================================================================ -->
+      <section id="view-dashboard" class="tab-view is-active" aria-label="Tax Summary Dashboard">
+
+        <!-- Tax Year Filter Pills -->
+        <div class="year-selector" role="tablist" aria-label="Select Tax Year">
+          <button type="button" class="year-pill" data-year="2025" role="tab">2025</button>
+          <button type="button" class="year-pill is-active" data-year="2026" role="tab">2026</button>
+          <button type="button" class="year-pill" data-year="2027" role="tab">2027</button>
+        </div>
+
+        <!-- Combined Deduction Hero Card -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-label" id="heroYearLabel">2026 Estimated Write-Offs</span>
+            <span class="hero-preset-chip" id="heroPresetChip">US IRS</span>
+          </div>
+          <div class="hero-amount tabular" id="heroTotalAmount">$0.00</div>
+          <div class="hero-subline" id="heroSubline">Total deductible receipts + mileage log</div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+                <span>Total Receipts</span>
+              </div>
+              <div class="hero-stat-value tabular" id="heroReceiptsTotal">$0.00</div>
+              <div class="hero-stat-count" id="heroReceiptsCount">0 receipts</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H8L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                <span>Mileage Deduction</span>
+              </div>
+              <div class="hero-stat-value is-emerald tabular" id="heroMileageTotal">$0.00</div>
+              <div class="hero-stat-count" id="heroMileageDist">0.0 mi &bull; 0 trips</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Large Quick-Action Buttons -->
+        <div class="quick-actions">
+          <button type="button" class="qa-btn qa-btn--primary" id="dashSnapBtn">
+            <span class="qa-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </span>
+            <div>
+              <div class="qa-title">+ Snap Receipt</div>
+              <div class="qa-sub">Camera or gallery</div>
+            </div>
+          </button>
+
+          <button type="button" class="qa-btn qa-btn--secondary" id="dashTripBtn">
+            <span class="qa-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+            </span>
+            <div>
+              <div class="qa-title">+ Log Trip</div>
+              <div class="qa-sub" id="dashTripRateSub">$0.70 / mi rate</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Free Tier Status Banner -->
+        <div class="quota-banner" id="dashQuotaBanner">
+          <div class="quota-info">
+            <div class="quota-title" id="quotaTitle">Free Tier Usage</div>
+            <div class="quota-text" id="quotaText">0 / 25 receipts &bull; 0 / 25 trips</div>
+            <div class="quota-bars">
+              <div class="mini-track"><div class="mini-fill" id="quotaReceiptFill" style="width:0%"></div></div>
+              <div class="mini-track"><div class="mini-fill" id="quotaTripFill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-soft-emerald btn-sm" id="dashUpgradeBtn">Unlock Pro</button>
+        </div>
+
+        <!-- Category Breakdown Bars -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Category Breakdown</h2>
+            <span class="section-meta" id="categoryBreakdownMeta">Receipts</span>
+          </div>
+          <div class="card">
+            <div class="category-list" id="categoryBreakdownList"></div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Preview -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Recent Entries</h2>
+            <button type="button" class="subtle-link" id="dashGoExportBtn">Export Bundle &rarr;</button>
+          </div>
+          <div class="item-list" id="dashRecentList"></div>
+          <div class="sample-hint-row" id="sampleDataBanner">
+            <span>New to TaxVault? Load demo entries to preview reports.</span>
+            <button type="button" class="btn btn-outline btn-sm" id="loadSampleBtn">Load Demo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 2: RECEIPTS (Snap & Manage)
+           ================================================================ -->
+      <section id="view-receipts" class="tab-view" aria-label="Receipts">
+        <div class="page-title-row">
+          <div>
+            <h2 class="page-title">Receipts</h2>
+            <p class="page-subtitle" id="receiptsYearSubtitle">Tax Year 2026 &bull; Local IndexedDB</p>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" id="receiptsAddBtn">+ Snap Receipt</button>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="search" id="receiptSearchInput" class="search-input" placeholder="Search vendor, notes, or #R-001..." autocomplete="off" />
+          <button type="button" id="receiptSearchClear" class="search-clear hidden" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="pill-row" id="receiptCategoryChips" role="tablist" aria-label="Filter by category"></div>
+
+        <div class="summary-strip" id="receiptsSummaryStrip">
+          <span id="receiptsFilteredCount">0 receipts</span>
+          <strong class="tabular" id="receiptsFilteredTotal">$0.00</strong>
+        </div>
+
+        <div class="item-list" id="receiptList"></div>
+      </section>
+
+      <!-- ================================================================
+           TAB 3: MILEAGE (Trip Log)
+           ================================================================ -->
+      <section id="view-mileage" class="tab-view" aria-label="Mileage Trip Log">
+        <div class="page-title-row">
+          <div>
+            <h2 class="page-title">Mileage Log</h2>
+            <p class="page-subtitle" id="mileageRateSubtitle">US IRS &bull; $0.70 / mi</p>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" id="mileageAddBtn">+ Log Trip</button>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="search" id="tripSearchInput" class="search-input" placeholder="Search purpose, route, or #M-001..." autocomplete="off" />
+          <button type="button" id="tripSearchClear" class="search-clear hidden" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="summary-strip" id="mileageSummaryStrip">
+          <span id="mileageFilteredCount">0 trips &bull; 0.0 mi</span>
+          <strong class="tabular" id="mileageFilteredTotal">$0.00</strong>
+        </div>
+
+        <div class="item-list" id="tripList"></div>
+      </section>
+
+      <!-- ================================================================
+           TAB 4: EXPORT & SETTINGS
+           ================================================================ -->
+      <section id="view-export" class="tab-view" aria-label="Export and Settings">
+        <div class="page-title-row">
+          <div>
+            <h2 class="page-title">Export &amp; Settings</h2>
+            <p class="page-subtitle">Accountant bundle, presets &amp; local backup</p>
+          </div>
+        </div>
+
+        <!-- One-Click Accountant Bundle -->
+        <div class="export-card-hero">
+          <h3 id="exportHeroTitle">2026 Accountant Bundle</h3>
+          <p>Generates a clean multi-page PDF with Summary Sheet, Mileage Log table, Receipt Log table, and embedded receipt images labeled #R-001, #R-002 for easy CPA verification.</p>
+          <button type="button" class="btn btn-emerald btn-block" id="exportPdfBundleBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+            <span id="exportPdfBtnLabel">Export Accountant PDF Bundle</span>
+          </button>
+        </div>
+
+        <!-- CSV & Backup Actions -->
+        <div class="card">
+          <div class="export-action-row">
+            <div class="export-action-info">
+              <div class="export-action-title">Receipts CSV</div>
+              <div class="export-action-desc">Ref ID, Date, Vendor, Category, Payment Method, Amount, Notes</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="exportReceiptsCsvBtn">Export CSV</button>
+          </div>
+          <div class="export-action-row">
+            <div class="export-action-info">
+              <div class="export-action-title">Mileage Log CSV</div>
+              <div class="export-action-desc">Ref ID, Date, Purpose, From, To, Distance, Unit, Rate, Deduction</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="exportMileageCsvBtn">Export CSV</button>
+          </div>
+          <div class="export-action-row">
+            <div class="export-action-info">
+              <div class="export-action-title">Full JSON Backup</div>
+              <div class="export-action-desc">Includes all logs, settings, and receipt photos for phone transfers</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="exportBackupBtn">Backup</button>
+          </div>
+          <div class="export-action-row">
+            <div class="export-action-info">
+              <div class="export-action-title">Restore JSON Backup</div>
+              <div class="export-action-desc">Import a previous TaxVault backup file (merges or replaces)</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="importBackupBtn">Import</button>
+          </div>
+        </div>
+
+        <!-- Tax Profile Settings -->
+        <div class="section-block">
+          <div class="section-head">
+            <h3 class="section-title">Tax Profile Settings</h3>
+            <span class="section-meta" id="settingsCurrencyMeta">USD ($) &bull; mi</span>
+          </div>
+          <div class="card">
+            <label class="form-label">Country Preset</label>
+            <div class="preset-grid" id="countryPresetGrid"></div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="settingsTaxYear">Active Tax Year</label>
+                <select id="settingsTaxYear" class="select">
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="settingsMileageRate">Mileage Rate</label>
+                <div class="input-prefix-wrap">
+                  <span class="input-prefix" id="settingsRatePrefix">$</span>
+                  <input type="number" step="0.01" min="0" id="settingsMileageRate" class="input has-prefix has-suffix tabular" />
+                  <span class="input-suffix" id="settingsRateSuffix">/mi</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-hint form-hint--warn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>Verify current year official rate before filing.</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label" for="settingsBusinessName">Business / Filer Name (Optional — shown on PDF)</label>
+              <input type="text" id="settingsBusinessName" class="input" placeholder="e.g., Alex Rivera Consulting" maxlength="80" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pro One-Time Unlock Card -->
+        <div class="section-block">
+          <div class="pro-upsell-card" id="settingsProCard">
+            <div class="section-head" style="margin-bottom:6px">
+              <span class="pro-badge-pill" id="settingsProPill">TaxVault Pro</span>
+              <span class="section-meta tabular" id="settingsProPrice">$6.99 One-Time</span>
+            </div>
+            <div id="settingsProBody">
+              <div style="font-size:14px;font-weight:700;color:#0F172A;margin-bottom:4px">Unlimited entries &amp; watermark-free exports</div>
+              <div style="font-size:12.5px;color:#475569;margin-bottom:12px">No subscriptions. Pay once, keep offline forever. Free tier includes 25 receipts + 25 trips.</div>
+              <button type="button" class="btn btn-primary btn-block btn-sm" id="settingsProOpenBtn">View Pro Unlock ($6.99)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone / Data Info -->
+        <div class="section-block">
+          <div class="card">
+            <div class="export-action-row">
+              <div class="export-action-info">
+                <div class="export-action-title">Local Storage Status</div>
+                <div class="export-action-desc" id="storageStatsText">Calculating local usage...</div>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" id="clearAllDataBtn">Clear Data</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="privacy-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:#059669;margin-top:1px" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div>
+            <strong>100% Privacy-First:</strong> TaxVault has zero backend servers, zero logins, zero ads, and zero background GPS tracking. Receipts stay in IndexedDB and logs stay on your device.
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Tab Navigation (4 Tabs) -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-item is-active" data-tab="dashboard" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="receipts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+        <span>Receipts</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="mileage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H8L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+        <span>Mileage</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ====================================================================
+       MODAL: ADD / EDIT RECEIPT
+       ==================================================================== -->
+  <div id="receiptFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receiptFormTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="receiptFormTitle">Snap Receipt</h2>
+        <button type="button" class="sheet-close" data-close-modal="receiptFormModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="receiptForm" class="sheet-body">
+        <input type="hidden" id="receiptEditId" />
+
+        <!-- Image Capture / Gallery / Preview -->
+        <div class="capture-box" id="receiptCaptureBox">
+          <div id="receiptNoImageState">
+            <div class="capture-placeholder-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </div>
+            <div class="capture-placeholder-title">Attach Receipt Photo</div>
+            <div class="capture-placeholder-sub">Compressed locally (max 1200px, JPEG 0.75) in IndexedDB</div>
+          </div>
+
+          <div id="receiptImagePreviewState" class="hidden">
+            <div class="capture-preview-wrap">
+              <img id="receiptPreviewImg" alt="Receipt preview" />
+            </div>
+            <div class="enhance-row">
+              <div>
+                <div class="switch-label">Auto-Enhance B&amp;W</div>
+                <div class="enhance-meta" id="receiptImageMeta">High-contrast mode for faded thermal paper</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="receiptEnhanceToggle" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="capture-btn-row" style="margin-top:10px">
+            <button type="button" class="btn btn-primary btn-sm" id="captureCameraBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>Camera</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="captureGalleryBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <span>Gallery</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="removeReceiptImageBtn" style="margin-top:6px;color:#DC2626">Remove Photo</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="receiptVendor">Vendor Name *</label>
+          <input type="text" id="receiptVendor" class="input" placeholder="e.g., Shell Station, Staples, Zoom" required maxlength="80" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="receiptDate">Date *</label>
+            <input type="date" id="receiptDate" class="input tabular" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="receiptAmount">Amount *</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix" id="receiptAmountPrefix">$</span>
+              <input type="number" id="receiptAmount" class="input has-prefix tabular" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="receiptCategory">Tax Category</label>
+            <select id="receiptCategory" class="select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="receiptPayment">Payment Method</label>
+            <select id="receiptPayment" class="select">
+              <option value="Card">Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank">Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:4px">
+          <label class="form-label" for="receiptNotes">Notes</label>
+          <textarea id="receiptNotes" class="textarea" placeholder="Business purpose, client name, or item details..." maxlength="300"></textarea>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="receiptFormModal">Cancel</button>
+        <button type="submit" form="receiptForm" class="btn btn-emerald" style="flex:1" id="receiptSaveBtn">Save Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: RECEIPT DETAIL VIEWER
+       ==================================================================== -->
+  <div id="receiptDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receiptDetailTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="receiptDetailTitle">Receipt #R-001</h2>
+        <button type="button" class="sheet-close" data-close-modal="receiptDetailModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="receiptDetailBody"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-danger" id="receiptDeleteBtn">Delete</button>
+        <button type="button" class="btn btn-primary" style="flex:1" id="receiptEditBtn">Edit Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: ADD / EDIT TRIP (MILEAGE)
+       ==================================================================== -->
+  <div id="tripFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tripFormTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="tripFormTitle">Log Trip</h2>
+        <button type="button" class="sheet-close" data-close-modal="tripFormModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="tripForm" class="sheet-body">
+        <input type="hidden" id="tripEditId" />
+
+        <!-- Mode Toggle -->
+        <div class="segmented" role="tablist" aria-label="Distance entry mode">
+          <button type="button" class="seg-btn is-active" data-trip-mode="quick" role="tab">Quick Distance</button>
+          <button type="button" class="seg-btn" data-trip-mode="odometer" role="tab">Odometer Mode</button>
+        </div>
+
+        <!-- Live Calculation Preview -->
+        <div class="calc-preview">
+          <div>
+            <div class="calc-preview-label" id="tripCalcRateLabel">Estimated Deduction ($0.70/mi)</div>
+            <div class="calc-preview-dist tabular" id="tripCalcDistLabel">0.0 mi</div>
+          </div>
+          <div class="calc-preview-amount tabular" id="tripCalcAmountLabel">$0.00</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="tripDate">Date *</label>
+            <input type="date" id="tripDate" class="input tabular" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tripPurpose">Purpose / Client *</label>
+            <input type="text" id="tripPurpose" class="input" placeholder="e.g., Client Meeting, Uber Shift" required maxlength="80" />
+          </div>
+        </div>
+
+        <!-- Quick Distance Mode Fields -->
+        <div id="tripQuickFields">
+          <div class="form-group">
+            <label class="form-label" for="tripDistance">One-Way Distance *</label>
+            <div class="input-prefix-wrap">
+              <input type="number" id="tripDistance" class="input has-suffix tabular" step="0.1" min="0" placeholder="0.0" />
+              <span class="input-suffix" id="tripDistSuffix">mi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Odometer Mode Fields -->
+        <div id="tripOdometerFields" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="tripOdoStart">Start Odometer</label>
+              <input type="number" id="tripOdoStart" class="input tabular" step="0.1" min="0" placeholder="e.g., 42150" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tripOdoEnd">End Odometer</label>
+              <input type="number" id="tripOdoEnd" class="input tabular" step="0.1" min="0" placeholder="e.g., 42184.5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="switch-row">
+            <div>
+              <div class="switch-label">Round Trip (&times;2 distance)</div>
+              <div class="switch-desc">Doubles calculated distance &amp; deduction</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="tripRoundTrip" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="tripFrom">Start Location</label>
+            <input type="text" id="tripFrom" class="input" placeholder="e.g., Home Office" maxlength="80" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tripTo">End Location</label>
+            <input type="text" id="tripTo" class="input" placeholder="e.g., Downtown Client" maxlength="80" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:4px">
+          <label class="form-label" for="tripNotes">Notes (Optional)</label>
+          <input type="text" id="tripNotes" class="input" placeholder="Invoice #, route detail, etc." maxlength="160" />
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="tripFormModal">Cancel</button>
+        <button type="submit" form="tripForm" class="btn btn-emerald" style="flex:1" id="tripSaveBtn">Save Trip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: TRIP DETAIL VIEWER
+       ==================================================================== -->
+  <div id="tripDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tripDetailTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="tripDetailTitle">Trip #M-001</h2>
+        <button type="button" class="sheet-close" data-close-modal="tripDetailModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="tripDetailBody"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-danger" id="tripDeleteBtn">Delete</button>
+        <button type="button" class="btn btn-primary" style="flex:1" id="tripEditBtn">Edit Trip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: PRO ONE-TIME UNLOCK (Google Play Billing Stub)
+       ==================================================================== -->
+  <div id="proModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="proModalTitle">Unlock TaxVault Pro</h2>
+        <button type="button" class="sheet-close" data-close-modal="proModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="pro-price-box">
+          <span class="pro-price tabular">$6.99</span>
+          <span class="pro-price-meta">One-Time Lifetime Unlock</span>
+        </div>
+        <ul class="feature-list">
+          <li>
+            <span class="feature-check" aria-hidden="true">&#10003;</span>
+            <span><strong>Unlimited receipts &amp; trips</strong> (Free tier allows 25 receipts + 25 trips).</span>
+          </li>
+          <li>
+            <span class="feature-check" aria-hidden="true">&#10003;</span>
+            <span><strong>Watermark-free PDF &amp; CSV exports</strong> ready to email straight to your CPA.</span>
+          </li>
+          <li>
+            <span class="feature-check" aria-hidden="true">&#10003;</span>
+            <span><strong>No subscriptions ever</strong> — works 100% offline with zero account required.</span>
+          </li>
+          <li>
+            <span class="feature-check" aria-hidden="true">&#10003;</span>
+            <span><strong>All tax presets included:</strong> US IRS, UK HMRC, Australia ATO, Canada CRA.</span>
+          </li>
+        </ul>
+        <div class="form-hint" style="text-align:center">
+          Developer Stub: In production APK builds, wire this button to Google Play Billing (one-time SKU <code>taxvault_pro_lifetime</code>). Activating below toggles local Pro state for testing.
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="proModal">Not Now</button>
+        <button type="button" class="btn btn-emerald" style="flex:1" id="activateProStubBtn">Unlock Lifetime — $6.99</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Browser Fallbacks for Camera / Gallery / JSON Restore -->
+  <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" class="hidden" />
+  <input type="file" id="fallbackGalleryInput" accept="image/*" class="hidden" />
+  <input type="file" id="fallbackBackupInput" accept="application/json,.json" class="hidden" />
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Offline Bundled PDF Libraries (copied from node_modules by scripts/copy-vendor.js) -->
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- App Modules (loaded in dependency order, zero bundler required) -->
+  <script src="js/config.js"></script>
+  <script src="js/plugins.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/image-utils.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

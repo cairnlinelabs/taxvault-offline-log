@@ -1,0 +1,43 @@
+{
+  "name": "taxvault-offline-log",
+  "version": "1.0.0",
+  "description": "100% offline-first tax deduction receipt tracker and IRS/HMRC/ATO/CRA mileage log wrapped with Capacitor for Android API 34+.",
+  "private": true,
+  "scripts": {
+    "copy-vendor": "node scripts/copy-vendor.js",
+    "postinstall": "node scripts/copy-vendor.js",
+    "dev": "npx --yes serve www -l 4173",
+    "build": "node scripts/copy-vendor.js",
+    "cap:init": "npx cap init \"TaxVault: Receipt & Mile Log\" com.taxvault.offlinelog --web-dir www",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.1",
+    "@capacitor/camera": "^7.0.5",
+    "@capacitor/core": "^7.6.1",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/preferences": "^7.0.4",
+    "@capacitor/share": "^7.0.4",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.1"
+  },
+  "keywords": [
+    "capacitor",
+    "android",
+    "offline-first",
+    "tax-deduction",
+    "receipt-tracker",
+    "mileage-log",
+    "indexeddb",
+    "irs",
+    "hmrc",
+    "ato",
+    "cra"
+  ],
+  "license": "MIT"
+}

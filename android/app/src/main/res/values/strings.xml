@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TaxVault: Receipt &amp; Mile Log</string>
+    <string name="title_activity_main">TaxVault: Receipt &amp; Mile Log</string>
+    <string name="package_name">com.taxvault.offlinelog</string>
+    <string name="custom_url_scheme">com.taxvault.offlinelog</string>
+</resources>
